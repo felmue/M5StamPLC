@@ -55,6 +55,9 @@ public:
     INA226_Class INA226;
     RX8130_Class RX8130;
 
+    void setGrove5V(const bool& enable);
+    void setExt5V(const bool& enable);
+
     /**
      * @brief Set Status Light
      *
