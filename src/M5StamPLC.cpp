@@ -71,6 +71,18 @@ void M5_STAMPLC::io_expander_a_init()
     ioe.setDirection(6, true);
     ioe.setPullMode(6, false);
     ioe.setHighImpedance(6, true);
+
+    // Grove 5V enable
+    ioe.setDirection(3, true);
+    ioe.setPullMode(3, false);
+    ioe.setHighImpedance(3, false);
+    ioe.digitalWrite(3, true);
+}
+
+void M5_STAMPLC::setGrove5V(const bool& enable)
+{
+    auto& ioe = M5.getIOExpander(0);
+    ioe.digitalWrite(3, enable);
 }
 
 void M5_STAMPLC::setBacklight(bool on)
@@ -111,7 +123,8 @@ void M5_STAMPLC::setStatusLight(const uint8_t& r, const uint8_t& g, const uint8_
 /*                                  IO EXT B                                  */
 /* -------------------------------------------------------------------------- */
 static std::vector<int> _in_pin_list  = {4, 5, 6, 7, 12, 13, 14, 15};
-static std::vector<int> _out_pin_list = {0, 1, 2, 3};
+// Add Ext 5V aka P1_0 aka 8
+static std::vector<int> _out_pin_list = {0, 1, 2, 3, 8};
 
 void M5_STAMPLC::io_expander_b_init()
 {
@@ -129,6 +142,9 @@ void M5_STAMPLC::io_expander_b_init()
             _io_expander_b->digitalWrite(i, false);
         }
 
+        // Enable Ext 5V aka P1_0
+        _io_expander_b->digitalWrite(_out_pin_list[4], true);
+
         // Inputs init
         for (const auto& i : _in_pin_list) {
             _io_expander_b->pinMode(i, AW9523_Class::AW_INPUT);
@@ -136,6 +152,14 @@ void M5_STAMPLC::io_expander_b_init()
 
         _io_expander_b->disableIrq();
     }
+}
+
+void M5_STAMPLC::setExt5V(const bool& enable)
+{
+    if (_io_expander_b == nullptr) {
+        return;
+    }
+    _io_expander_b->digitalWrite(_out_pin_list[4], enable);
 }
 
 bool M5_STAMPLC::readPlcInput(const uint8_t& channel)
@@ -176,7 +200,7 @@ void M5_STAMPLC::writePlcAllRelay(const uint8_t& relayState)
     if (_io_expander_b == nullptr) {
         return;
     }
-    for (int i = 0; i < _out_pin_list.size(); i++) {
+    for (int i = 0; i < (_out_pin_list.size() - 1); i++) {
         _io_expander_b->digitalWrite(_out_pin_list[i], (relayState & (1 << i)));
     }
 }

@@ -53,6 +53,9 @@ public:
     Button_Class& BtnB = M5.BtnB;
     Button_Class& BtnC = M5.BtnC;
 
+    void setGrove5V(const bool& enable);
+    void setExt5V(const bool& enable);
+
     /**
      * @brief Set Status Light
      *
